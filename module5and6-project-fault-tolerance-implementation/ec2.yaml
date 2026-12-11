@@ -185,30 +185,15 @@ Resources:
           Value: !Sub '${AWS::StackName}-web'
           PropagateAtLaunch: true
 
-# Alarm
-  HighCPUAlarm:
-    Type: 'AWS::CloudWatch::Alarm'
-    Properties:
-      AlarmDescription: 'Alarm when CPU exceeds 70%'
-      MetricName: 'CPUUtilization'
-      Namespace: 'AWS/EC2'
-      Statistic: Average
-      Period: '300'
-      EvaluationPeriods: '1'
-      Threshold: '70'
-      ComparisonOperator: GreaterThanThreshold
-      Dimensions:
-        - Name: AutoScalingGroupName
-          Value: !Ref MyAutoScalingGroup
-      AlarmActions:
-        - !Ref ScaleOutPolicy
-    
-# Scale Out Policy
-  ScaleOutPolicy:
-    Type: 'AWS::AutoScaling::ScalingPolicy'
+# CPUTarget tracking policy
+  CpuTargetTrackingPolicy:
+    Type: AWS::AutoScaling::ScalingPolicy
     Properties:
       AutoScalingGroupName: !Ref MyAutoScalingGroup
-      PolicyType: SimpleScaling
-      ScalingAdjustment: '1'
-      Cooldown: '300'
-      AdjustmentType: ChangeInCapacity
+      PolicyType: TargetTrackingScaling
+      TargetTrackingConfiguration:
+        PredefinedMetricSpecification:
+          PredefinedMetricType: ASGAverageCPUUtilization
+        TargetValue: 50.0
+        DisableScaleIn: false
+  
