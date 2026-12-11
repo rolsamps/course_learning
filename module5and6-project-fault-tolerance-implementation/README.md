@@ -54,7 +54,7 @@ A self-healing web server application that uses an **Application Load Balancer (
     * Set `HealthCheckGracePeriod` to allow for application startup before the ASG acts on load-balancer health failures. Adjust this period to match the application’s actual boot time.
     * With `HealthCheckType`: ELB, the ASG can replace instances that the target group reports as unhealthy.
     * Ensure that the target group’s health-check path returns the configured success code once the web server is ready.
-    * Configure the CPU alarm and scaling policy to add one instance when the configured threshold is exceeded, subject to the ASG’s maximum size.
+    * Configure the target tracking policy, swapping out simple scaling to target tracking scaling, this will adjust capacity to keep average CPU usage near the target value. Target tracking creates and manages its own CloudWatch alarms.
 
 - **Deploy and verify:**
     * Deploy the CloudFormation stack and verify that the listener, target group, and ASG are created successfully.
@@ -75,7 +75,7 @@ A self-healing web server application that uses an **Application Load Balancer (
 
 ![image](images/03_image.png)
 ![image](images/04_image.png)
-
+![image](images/05_image.png)
 
 ## What Broke
 - A common issue when integrating an ELB target group with an ASG is defining static targets. The target group needs to include new instances created by the ASG, which automatically registers them. To enable this, remove the target group’s `Targets` property and set `TargetGroupARNs` on the ASG.
